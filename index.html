@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AWS & Data Quiz Game</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --bg: #f8fafc;
+            --card: #ffffff;
+        }
+        body { font-family: 'Segoe UI', sans-serif; background: var(--bg); display: flex; justify-content: center; padding: 20px; }
+        #quiz-container { background: var(--card); max-width: 600px; width: 100%; padding: 30px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        h2 { color: #1e293b; margin-top: 0; }
+        .option { display: block; width: 100%; padding: 12px; margin: 8px 0; border: 2px solid #e2e8f0; border-radius: 8px; cursor: pointer; text-align: left; transition: 0.2s; background: white; }
+        .option:hover { background: #eff6ff; border-color: var(--primary); }
+        .correct { background: #dcfce7 !important; border-color: #22c55e !important; }
+        .wrong { background: #fee2e2 !important; border-color: #ef4444 !important; }
+        #next-btn { margin-top: 20px; padding: 10px 20px; background: var(--primary); color: white; border: none; border-radius: 6px; cursor: pointer; display: none; }
+        #score-area { font-weight: bold; font-size: 1.2rem; color: var(--primary); }
+    </style>
+</head>
+<body>
+
+<div id="quiz-container">
+    <div id="score-area">Score: 0</div>
+    <hr>
+    <div id="question-box">
+        <h3 id="question-text">Question loading...</h3>
+        <div id="options-container"></div>
+    </div>
+    <button id="next-btn" onclick="nextQuestion()">Next Question →</button>
+</div>
+
+<script>
+    const quizData = [
+        { q: "Which scenario describes a challenge to velocity?", a: ["Data fails due to disk space", "Delay in returning real-time clickstream results", "Unknown data lineage", "Different CSV formats"], correct: 1 },
+        { q: "Best practice when cleaning data?", a: ["Discard raw data", "Make common-sense assumptions", "Agree on what 'clean' looks like", "Only fix pipeline errors"], correct: 2 },
+        { q: "Which types of processing does the processing layer support? (Select 1 for this demo)", a: ["Bash scripting", "SQL-based processing", "Data lake storage", "Manual entry"], correct: 1 },
+        { q: "Which is NOT a pillar of AWS Well-Architected Framework?", a: ["Reliability", "Security", "Disaster recovery", "Operational excellence"], correct: 2 },
+        { q: "Service to create alarms for EC2 CPU utilization?", a: ["CloudFormation", "CloudWatch", "KMS", "CloudTrail"], correct: 1 },
+        { q: "Which is NOT a design principle for data security?", a: ["Activate traceability", "Apply security at all layers", "Only provide permissions via IAM roles", "Implement identity foundation"], correct: 2 },
+        { q: "Cost-effective way to use SQL on S3 files?", a: ["AWS Glue", "Amazon Athena", "Amazon EMR", "DynamoDB"], correct: 1 },
+        { q: "Which term is NOT a step in data wrangling?", a: ["Discovery", "Enriching", "Loading", "Structuring"], correct: 2 },
+        { q: "Connect -> Query -> Store -> Process -> Analyze. This is:", a: ["Streaming", "Real-time", "Batch ingestion", "Archive"], correct: 2 }
+    ];
+
+    let currentIdx = 0;
+    let score = 0;
+
+    const qText = document.getElementById("question-text");
+    const optContainer = document.getElementById("options-container");
+    const nextBtn = document.getElementById("next-btn");
+    const scoreText = document.getElementById("score-area");
+
+    function loadQuestion() {
+        const item = quizData[currentIdx];
+        qText.innerText = item.q;
+        optContainer.innerHTML = "";
+        nextBtn.style.display = "none";
+
+        item.a.forEach((opt, index) => {
+            const btn = document.createElement("button");
+            btn.innerText = opt;
+            btn.classList.add("option");
+            btn.onclick = () => checkAnswer(index, btn);
+            optContainer.appendChild(btn);
+        });
+    }
+
+    function checkAnswer(idx, btn) {
+        const correct = quizData[currentIdx].correct;
+        const allBtns = document.querySelectorAll(".option");
+        
+        allBtns.forEach(b => b.disabled = true);
+
+        if (idx === correct) {
+            btn.classList.add("correct");
+            score++;
+            scoreText.innerText = `Score: ${score}`;
+        } else {
+            btn.classList.add("wrong");
+            allBtns[correct].classList.add("correct");
+        }
+        nextBtn.style.display = "block";
+    }
+
+    function nextQuestion() {
+        currentIdx++;
+        if (currentIdx < quizData.length) {
+            loadQuestion();
+        } else {
+            document.getElementById("quiz-container").innerHTML = `<h2>Quiz Finished!</h2><p>Final Score: ${score}/${quizData.length}</p><button onclick="location.reload()">Restart</button>`;
+        }
+    }
+
+    loadQuestion();
+</script>
+
+</body>
+</html>
